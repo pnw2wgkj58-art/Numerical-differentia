@@ -1,0 +1,50 @@
+import math
+
+
+def f(x):
+    return x ** math.cos(x)
+
+
+def exact_derivative(x):
+    return f(x) * (math.cos(x) / x - math.sin(x) * math.log(x))
+
+
+def central_difference(x, h):
+    return (f(x + h) - f(x - h)) / (2.0 * h)
+
+
+def main():
+    x = 0.6
+    h = 0.1
+    N = 3
+
+    D = [[0.0] * N for _ in range(N)]
+
+    for n in range(N):
+        D[n][0] = central_difference(x, h / (2 ** n))
+
+    for m in range(1, N):
+        factor = 4.0 ** m
+        for n in range(m, N):
+            D[n][m] = (factor * D[n][m - 1] - D[n - 1][m - 1]) / (factor - 1.0)
+
+    print("\nRichardson Extrapolation Table")
+    print("-" * 42)
+
+    for n in range(N):
+        row = "".join(f"{D[n][m]:12.5f}" for m in range(n + 1))
+        print(row)
+
+    print("-" * 42)
+
+    best = D[N - 1][N - 1]
+    exact = exact_derivative(x)
+    rel_error = abs((exact - best) / exact) * 100.0
+
+    print(f"\nBest estimate D({N-1},{N-1}) = {best:.5f}")
+    print(f"Exact f'({x})       = {exact:.5f}")
+    print(f"Relative error            = {rel_error:.4f} %")
+
+
+if __name__ == "__main__":
+    main()

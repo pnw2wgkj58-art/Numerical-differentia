@@ -1,0 +1,56 @@
+def f(x):
+    return -0.1 * x**4 - 0.15 * x**3 - 0.5 * x**2 - 0.25 * x + 1.2
+
+
+def exact_derivative(x):
+    return -0.4 * x**3 - 0.45 * x**2 - 1.0 * x - 0.25
+
+
+def forward_difference(x, h):
+    return (f(x + h) - f(x)) / h
+
+
+def backward_difference(x, h):
+    return (f(x) - f(x - h)) / h
+
+
+def central_difference(x, h):
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+
+def main():
+    x = 0.5
+    true_value = exact_derivative(x)
+
+    methods = [
+        ("Forward", forward_difference),
+        ("Backward", backward_difference),
+        ("Central", central_difference),
+    ]
+
+    print(f"True value f'({x}) = {true_value:.4f}")
+
+    errors = {}
+
+    for h in [0.5, 0.25]:
+        print(f"\nStep size h = {h}")
+        print(f"{'Method':<10}{'Approx':>12}{'Error %':>12}")
+        print("-" * 34)
+
+        for name, method in methods:
+            approx = method(x, h)
+            error = abs((true_value - approx) / true_value) * 100.0
+
+            errors.setdefault(name, {})[h] = error
+
+            print(f"{name:<10}{approx:>12.5f}{error:>11.2f}%")
+
+    print("\nError ratio when h is halved (error(0.5) / error(0.25)):")
+
+    for name, _ in methods:
+        ratio = errors[name][0.5] / errors[name][0.25]
+        print(f"{name:<10}{ratio:>8.2f}")
+
+
+if __name__ == "__main__":
+    main()
